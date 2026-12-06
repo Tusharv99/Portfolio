@@ -7,6 +7,7 @@ import ContactForm from './component/ContactForm'
 import SocialLinks from './component/SocialLinks'
 import PortfolioCursor from './component/PortfolioCursor'
 import LoadingScreen from './component/LoadingScreen'
+import StrokeText from './component/StrokeText'
 import { ProjectsGallery, ProjectShowcase } from './component/ProjectShowcase'
 import { certificates, education, experience, profile, stack } from './portfolio'
 
@@ -38,8 +39,12 @@ function Header({ activeSection, projectsPage }) {
     <header className="site-header" onKeyDown={closeWithEscape}>
       <div className="header-inner shell">
         <a className="brand" href={`${homePrefix}#home`} onClick={() => setMenuOpen(false)} aria-label="Tushar Verma, home">
-          <span className="brand-icon" aria-hidden="true"><Code2 /></span>
-          <span>tushar<span className="brand-dot">.</span>dev</span>
+          <span className="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M2.5 6.5h10m-5 0v12m5.5-8.5 4.25 8.5 5-12" />
+            </svg>
+          </span>
+          <span>{profile.name.toUpperCase()}</span>
         </a>
         <nav id="primary-navigation" className={menuOpen ? 'primary-nav is-open' : 'primary-nav'} aria-label="Main navigation">
           {navigation.map(([id, label]) => (
@@ -64,9 +69,9 @@ function Hero() {
       <div className="hero-layout shell">
         <div className="hero-content">
           <p className="eyebrow hero-label" data-intro><span aria-hidden="true">//</span> Full-stack developer</p>
-          <h1 id="hero-title">
-            <span className="hero-line"><span data-hero-line>{firstName}</span></span>
-            <span className="hero-line accent"><span data-hero-line>{familyNames.join(' ')}</span></span>
+          <h1 id="hero-title" aria-label={profile.name}>
+            <span className="hero-line"><StrokeText text={firstName.toUpperCase()} /></span>
+            <span className="hero-line accent"><StrokeText text={familyNames.join(' ').toUpperCase()} /></span>
           </h1>
           <div className="hero-details" data-intro>
             <p className="hero-description">I build responsive web applications, motion-rich interfaces, and the APIs behind them.</p>
@@ -267,15 +272,39 @@ function App({ projectsPage = false }) {
 
   useLayoutEffect(() => {
     const motion = gsap.matchMedia()
-    motion.add('(prefers-reduced-motion: no-preference)', () => {
-      if (!projectsPage) {
+    motion.add('(prefers-reduced-motion: no-preference)', (context) => {
+      const heading = root.current.querySelector('#hero-title')
+      let redrawOutline
+
+      if (heading) {
+        const strokes = heading.querySelectorAll('[data-stroke-char]')
+        const fills = heading.querySelectorAll('[data-stroke-fill]')
+        const outlineStart = { strokeDasharray: '6em', strokeDashoffset: '6em', strokeOpacity: 1 }
+        const outlineDraw = { strokeDashoffset: '0em', duration: 0.96, ease: 'power2.out', stagger: 0.043 }
+
+        gsap.set(strokes, outlineStart)
+        gsap.set(fills, { attr: { width: '0%' } })
+
         heroEntrance.current = gsap.timeline({
           paused: root.current.inert,
           defaults: { ease: 'power3.out' },
         })
-          .from('[data-hero-line]', { yPercent: 110, duration: 0.95, stagger: 0.12, clearProps: 'transform' })
+          .to(strokes, outlineDraw, 0)
+          .to(fills, { attr: { width: '100%' }, duration: 0.66, stagger: 0.13, ease: 'power2.inOut' }, 0.82)
+          .to(strokes, { strokeOpacity: 0, duration: 0.24 }, 1.46)
           .from('[data-intro]', { y: 13, opacity: 0, duration: 0.55, stagger: 0.08, clearProps: 'transform,opacity' }, 0.12)
           .from('[data-art]', { opacity: 0, y: 16, duration: 0.85, clearProps: 'transform,opacity' }, 0.2)
+
+        let redraw
+        redrawOutline = context.add(null, (event) => {
+          if (event.pointerType !== 'mouse' || heroEntrance.current?.isActive() || redraw?.isActive()) return
+          redraw?.kill()
+          redraw = gsap.timeline()
+            .set(strokes, outlineStart)
+            .to(strokes, { ...outlineDraw, duration: 0.54, stagger: 0.03 })
+            .to(strokes, { strokeOpacity: 0, duration: 0.22 })
+        })
+        heading.addEventListener('pointerenter', redrawOutline)
       }
 
       gsap.utils.toArray('[data-reveal]', root.current).forEach((element) => {
@@ -289,7 +318,10 @@ function App({ projectsPage = false }) {
         })
       })
 
-      return () => { heroEntrance.current = null }
+      return () => {
+        if (redrawOutline) heading.removeEventListener('pointerenter', redrawOutline)
+        heroEntrance.current = null
+      }
     }, root.current)
 
     const sections = [...root.current.querySelectorAll('#home, #projects, #about, #experience, #contact')]
