@@ -100,7 +100,7 @@ svg { box-sizing: content-box; flex: none; vertical-align: middle; }
 
 .hero h1 {
   font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
-  font-size: min(22cqi, 184px);
+  font-size: min(27cqi, 190px);
   font-weight: 900;
   line-height: 0.81;
   letter-spacing: -0.014em;
@@ -292,7 +292,7 @@ body:has(.certificate-dialog[open]) { overflow: hidden; }
   .hero { background: radial-gradient(ellipse at 65% 73%, #192313 0, #0e130c 28%, transparent 60%); }
   .hero-layout { grid-template-columns: minmax(0, 1fr); padding-block: 43px 31px; gap: 32px; }
   .hero-content { max-width: 565px; }
-  .hero h1 { font-size: min(22.25cqi, 122px); }
+  .hero h1 { font-size: min(28cqi, 139px); }
   .hero-details { margin-top: 21px; }
   .hero-actions { margin-top: 17px; }
   .hero-portrait { width: min(100%, 460px); }

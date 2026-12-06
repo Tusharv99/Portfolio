@@ -57,14 +57,16 @@ function Header({ activeSection, projectsPage }) {
 }
 
 function Hero() {
+  const [firstName, ...familyNames] = profile.name.split(' ')
+
   return (
     <section className="hero" id="home" aria-labelledby="hero-title">
       <div className="hero-layout shell">
         <div className="hero-content">
-          <p className="eyebrow hero-label" data-intro><span aria-hidden="true">//</span> {profile.name}</p>
+          <p className="eyebrow hero-label" data-intro><span aria-hidden="true">//</span> Full-stack developer</p>
           <h1 id="hero-title">
-            <span className="hero-line"><span data-hero-line>Full-stack</span></span>
-            <span className="hero-line accent"><span data-hero-line>developer.</span></span>
+            <span className="hero-line"><span data-hero-line>{firstName}</span></span>
+            <span className="hero-line accent"><span data-hero-line>{familyNames.join(' ')}</span></span>
           </h1>
           <div className="hero-details" data-intro>
             <p className="hero-description">I build responsive web applications, motion-rich interfaces, and the APIs behind them.</p>
