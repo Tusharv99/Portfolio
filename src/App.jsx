@@ -1,125 +1,373 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Navbar from './component/Navbar';
-import SocialLinks from './component/SocialLinks';
-import ThemeToggle from './component/ThemeToggle';
-import Home from './component/Home';
-import About from './component/About';
-import Education from './component/Education';
-import Experience from './component/Experience';
-import Projects from './component/Projects';
-import Skills from './component/Skills';
-import Contact from './component/Contact';
-import Footer from './component/Footer';
-import Certificates from './component/Certificates ';
-import LoadingScreen from './component/LoadingScreen';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { LuArrowDownRight as ArrowDownRight, LuArrowUp as ArrowUp, LuArrowUpRight as ArrowUpRight, LuBrackets as Brackets, LuCheck as Check, LuCodeXml as Code2, LuDownload as Download, LuMenu as Menu, LuX as X } from 'react-icons/lu'
+import { FaGithub as Github, FaLinkedinIn as Linkedin } from 'react-icons/fa'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import ContactForm from './component/ContactForm'
+import SocialLinks from './component/SocialLinks'
+import PortfolioCursor from './component/PortfolioCursor'
+import LoadingScreen from './component/LoadingScreen'
+import { ProjectsGallery, ProjectShowcase } from './component/ProjectShowcase'
+import { certificates, education, experience, profile, stack } from './portfolio'
 
-// GSAP ScrollTrigger register करें
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger)
 
-function App() {
-  const [darkMode, setDarkMode] = useState(false);
-  const [showContent, setShowContent] = useState(false);
-  const progressBarRef = useRef(null);
+const navigation = [
+  ['projects', 'Work'],
+  ['about', 'About'],
+  ['experience', 'Experience'],
+]
 
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark') {
-      setDarkMode(true);
-    }
-
-    const timer = setTimeout(() => {
-      setShowContent(true);
-    }, 2500);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-    }
-  }, [darkMode]);
-
-  // Scroll Progress Bar Animation
-  useEffect(() => {
-    if (!showContent) return;
-
-    const progressBar = progressBarRef.current;
-    if (!progressBar) return;
-
-    // GSAP Animation for progress bar
-    gsap.to(progressBar, {
-      width: '100%',
-      ease: 'none',
-      scrollTrigger: {
-        trigger: 'main',
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: true,
-        onUpdate: (self) => {
-          // Optional: आप progress value को कहीं और use कर सकते हैं
-          console.log('Progress:', self.progress);
-        }
-      }
-    });
-
-    // Cleanup function
-    return () => {
-      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
-    };
-  }, [showContent]);
-
-  const toggleTheme = () => setDarkMode(!darkMode);
-
-  return (
-    <div
-      className={`min-h-screen transition-colors duration-300 ${
-        darkMode ? 'bg-black text-white' : 'bg-white text-black'
-      }`}
-    >
-      {/* Loading Screen */}
-      <LoadingScreen />
-
-      {/* Scroll Progress Bar */}
-      {showContent && (
-        <div className="fixed top-0 left-0 w-full h-1 z-50 bg-transparent">
-          <div
-            ref={progressBarRef}
-            className="h-full rounded-full bg-gradient-to-r  from-blue-500 via-purple-500 to-red-500 origin-left"
-            style={{ width: '0%' }}
-          />
-        </div>
-      )}
-
-      {/* Main App Content - Only show after loading */}
-      {showContent && (
-        <>
-          <Navbar darkMode={darkMode} toggleTheme={toggleTheme} />
-          <SocialLinks darkMode={darkMode} />
-          <ThemeToggle darkMode={darkMode} toggleTheme={toggleTheme} />
-          
-          <main>
-            <Home />
-            <About />
-            <Education />
-            <Experience />
-            <Skills />
-            <Projects />
-            <Certificates/>
-            <Contact />
-          </main>
-
-          {/* <Footer /> */}
-        </>
-      )}
-    </div>
-  );
+function ExternalLink({ href, children, ...props }) {
+  return <a href={href} target="_blank" rel="noreferrer" {...props}>{children}</a>
 }
 
-export default App;
+function Header({ activeSection, projectsPage }) {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuButton = useRef(null)
+  const homePrefix = projectsPage ? '/' : ''
+
+  function closeWithEscape(event) {
+    if (event.key === 'Escape' && menuOpen) {
+      setMenuOpen(false)
+      menuButton.current.focus()
+    }
+  }
+
+  return (
+    <header className="site-header" onKeyDown={closeWithEscape}>
+      <div className="header-inner shell">
+        <a className="brand" href={`${homePrefix}#home`} onClick={() => setMenuOpen(false)} aria-label="Tushar Verma, home">
+          <span className="brand-icon" aria-hidden="true"><Code2 /></span>
+          <span>tushar<span className="brand-dot">.</span>dev</span>
+        </a>
+        <nav id="primary-navigation" className={menuOpen ? 'primary-nav is-open' : 'primary-nav'} aria-label="Main navigation">
+          {navigation.map(([id, label]) => (
+            <a href={projectsPage && id === 'projects' ? '/projects/' : `${homePrefix}#${id}`} key={id} aria-current={activeSection === id ? (projectsPage ? 'page' : 'location') : undefined} onClick={() => setMenuOpen(false)}>{label}</a>
+          ))}
+          <a href={`${homePrefix}#contact`} className="mobile-contact" onClick={() => setMenuOpen(false)}>Contact <ArrowUpRight /></a>
+        </nav>
+        <a className="header-contact" href={`${homePrefix}#contact`}>Let’s talk <ArrowUpRight /></a>
+        <button ref={menuButton} type="button" className="menu-toggle" aria-controls="primary-navigation" aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)}>
+          {menuOpen ? <X /> : <Menu />}
+        </button>
+      </div>
+    </header>
+  )
+}
+
+function Hero() {
+  return (
+    <section className="hero" id="home" aria-labelledby="hero-title">
+      <div className="hero-layout shell">
+        <div className="hero-content">
+          <p className="eyebrow hero-label" data-intro><span aria-hidden="true">//</span> {profile.name}</p>
+          <h1 id="hero-title">
+            <span className="hero-line"><span data-hero-line>Full-stack</span></span>
+            <span className="hero-line accent"><span data-hero-line>developer.</span></span>
+          </h1>
+          <div className="hero-details" data-intro>
+            <p className="hero-description">I build responsive web applications, motion-rich interfaces, and the APIs behind them.</p>
+            <div className="hero-actions">
+              <a className="button button-primary" href="#projects">Explore my work <ArrowDownRight /></a>
+              <a className="button button-secondary" href={profile.resume} download>Résumé <Download /></a>
+            </div>
+          </div>
+        </div>
+
+        <figure className="hero-portrait" data-art>
+          <div className="hero-photo-frame">
+            <div className="hero-photo-window">
+              <img src="/My.jpeg" alt={profile.name} width="864" height="1184" fetchPriority="high" />
+            </div>
+          </div>
+          <figcaption><span className="location-dot" aria-hidden="true" /> {profile.location}</figcaption>
+        </figure>
+      </div>
+    </section>
+  )
+}
+
+function StackStrip() {
+  const highlights = ['React', 'TypeScript', 'Next.js', 'Node.js', 'Spring Boot', 'MongoDB', 'GSAP']
+  return (
+    <div className="stack-strip">
+      <div className="shell stack-strip-inner">
+        <a href="#skills"><Brackets /> Tech stack <ArrowDownRight /></a>
+        <ul aria-label="Selected technologies">
+          {highlights.map((technology) => <li key={technology}>{technology}</li>)}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+function SectionHeading({ label, title, id, children }) {
+  return (
+    <div className="section-heading" data-reveal>
+      <div>
+        <p className="eyebrow"><span aria-hidden="true">//</span> {label}</p>
+        <h2 className="section-title" id={id}>{title}<span className="accent">.</span></h2>
+      </div>
+      {children}
+    </div>
+  )
+}
+
+function About() {
+  return (
+    <section className="section shell" id="about" aria-labelledby="about-title">
+      <SectionHeading label="About me" title="Behind the code" id="about-title" />
+      <div className="about-grid" data-reveal>
+        <figure className="portrait">
+          <img src="/My.jpeg" alt={profile.name} width="864" height="1184" loading="lazy" />
+          <figcaption><span className="location-dot" /> {profile.name} <span>{profile.location}</span></figcaption>
+        </figure>
+        <div className="about-content">
+          <p className="about-lead">I work across the stack, from the first interaction to the data behind it.</p>
+          <p>I build interfaces in React and Next.js, and APIs in Java with Spring Boot or in Node.js. My projects range from restaurant tools to experiments in scroll-driven motion.</p>
+          <div className="skills" id="skills">
+            <h3 className="eyebrow"><Brackets /> Technologies I use</h3>
+            {stack.map(([group, values]) => (
+              <div className="skill-row" key={group}>
+                <span>{group}</span><p>{values.join(' · ')}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Experience() {
+  const dialog = useRef(null)
+  const opener = useRef(null)
+  const [certificate, setCertificate] = useState(null)
+
+  function showCertificate(event, item) {
+    opener.current = event.currentTarget
+    setCertificate(item)
+    dialog.current.showModal()
+  }
+
+  function closeCertificate() {
+    setCertificate(null)
+    opener.current?.focus()
+  }
+
+  return (
+    <section className="section shell" id="experience" aria-labelledby="experience-title">
+      <SectionHeading label="Experience" title="Where I’ve worked" id="experience-title">
+        <a className="text-link" href={profile.resume} download>Download résumé <Download /></a>
+      </SectionHeading>
+      <div className="experience-list" data-reveal>
+        {experience.map(({ role, company, period, details }, index) => (
+          <details key={company} open={index === 0}>
+            <summary>
+              <span className="experience-period">{period}</span>
+              <span className="experience-name"><strong>{role}</strong><span>{company}</span></span>
+              <ArrowDownRight className="experience-arrow" aria-hidden="true" />
+            </summary>
+            <ul>{details.map((detail) => <li key={detail}>{detail}</li>)}</ul>
+          </details>
+        ))}
+      </div>
+      <div className="credentials" data-reveal>
+        <div id="education">
+          <h3 className="eyebrow"><span aria-hidden="true">//</span> Education</h3>
+          <ul>{education.map(([school, qualification, period]) => (
+            <li key={school}><strong>{qualification}</strong><span>{school}</span><small>{period}</small></li>
+          ))}</ul>
+        </div>
+        <div id="certifications">
+          <h3 className="eyebrow"><span aria-hidden="true">//</span> Certifications</h3>
+          <ul>{certificates.map((item) => (
+            <li key={item.name}>
+              <button type="button" className="certificate-button" onClick={(event) => showCertificate(event, item)}>
+                <span><strong>{item.name}</strong><span>{item.issuer}</span></span><ArrowUpRight />
+              </button>
+            </li>
+          ))}</ul>
+        </div>
+      </div>
+      <dialog ref={dialog} className="certificate-dialog" aria-labelledby="certificate-title" onClose={closeCertificate} onClick={(event) => {
+        if (event.target === event.currentTarget) dialog.current.close()
+      }}>
+        {certificate && (
+          <div className="certificate-panel">
+            <div className="certificate-top">
+              <h2 id="certificate-title">{certificate.name}</h2>
+              <button type="button" aria-label="Close certificate" onClick={() => dialog.current.close()}><X /></button>
+            </div>
+            <img src={certificate.image} alt={`${certificate.name} issued by ${certificate.issuer}`} />
+          </div>
+        )}
+      </dialog>
+    </section>
+  )
+}
+
+function Contact() {
+  const [copied, setCopied] = useState(false)
+  const copyTimeout = useRef(null)
+  useEffect(() => () => clearTimeout(copyTimeout.current), [])
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(profile.email)
+      setCopied(true)
+      clearTimeout(copyTimeout.current)
+      copyTimeout.current = setTimeout(() => setCopied(false), 2400)
+    } catch {
+      window.location.href = `mailto:${profile.email}`
+    }
+  }
+
+  return (
+    <section className="contact-wrap" id="contact" aria-labelledby="contact-title">
+      <div className="section shell">
+        <SectionHeading label="Contact" title="Let’s talk" id="contact-title" />
+        <div className="contact-grid" data-reveal>
+          <div className="contact-info">
+            <p>Have a project in mind or a role you’d like to discuss? Tell me a little about it.</p>
+            <div className="contact-email">
+              <a href={`mailto:${profile.email}`}>{profile.email} <ArrowUpRight /></a>
+              <button type="button" onClick={copyEmail}>{copied ? <><Check /> Copied</> : 'Copy email'}</button>
+              <span className="sr-only" role="status">{copied ? 'Email address copied' : ''}</span>
+            </div>
+            <a className="contact-phone" href={`tel:${profile.phone.replaceAll(' ', '')}`}>{profile.phone}</a>
+            <div className="contact-socials">
+              <ExternalLink href={profile.github}><Github /> GitHub</ExternalLink>
+              <ExternalLink href={profile.linkedin}><Linkedin /> LinkedIn</ExternalLink>
+            </div>
+          </div>
+          <ContactForm />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function App({ projectsPage = false }) {
+  const root = useRef(null)
+  const progress = useRef(null)
+  const heroEntrance = useRef(null)
+  const [activeSection, setActiveSection] = useState('home')
+  const [introVisible, setIntroVisible] = useState(() =>
+    !projectsPage
+    && ['', '#home'].includes(window.location.hash)
+    && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward'
+    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+  const revealLanding = useCallback(() => heroEntrance.current?.play(), [])
+  const finishLoading = useCallback(() => setIntroVisible(false), [])
+
+  useLayoutEffect(() => {
+    const motion = gsap.matchMedia()
+    motion.add('(prefers-reduced-motion: no-preference)', () => {
+      if (!projectsPage) {
+        heroEntrance.current = gsap.timeline({
+          paused: root.current.inert,
+          defaults: { ease: 'power3.out' },
+        })
+          .from('[data-hero-line]', { yPercent: 110, duration: 0.95, stagger: 0.12, clearProps: 'transform' })
+          .from('[data-intro]', { y: 13, opacity: 0, duration: 0.55, stagger: 0.08, clearProps: 'transform,opacity' }, 0.12)
+          .from('[data-art]', { opacity: 0, y: 16, duration: 0.85, clearProps: 'transform,opacity' }, 0.2)
+      }
+
+      gsap.utils.toArray('[data-reveal]', root.current).forEach((element) => {
+        gsap.from(element, {
+          y: 22,
+          opacity: 0.45,
+          duration: 0.72,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: element, start: 'top 92%', once: true },
+        })
+      })
+
+      return () => { heroEntrance.current = null }
+    }, root.current)
+
+    const sections = [...root.current.querySelectorAll('#home, #projects, #about, #experience, #contact')]
+    let current = 'home'
+    let frame
+
+    function updateScroll() {
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      const position = Math.max(0, window.scrollY)
+      progress.current.style.transform = `scaleX(${max > 0 ? Math.min(position / max, 1) : 0})`
+
+      if (projectsPage) return
+
+      const nearest = sections.findLast((section) => section.getBoundingClientRect().top <= 150)?.id ?? 'home'
+      const next = max > 0 && position >= max - 12 ? 'contact' : nearest
+      if (next !== current) {
+        current = next
+        setActiveSection(next)
+      }
+    }
+
+    function requestScrollUpdate() {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(updateScroll)
+    }
+
+    const navigationType = performance.getEntriesByType('navigation')[0]?.type
+    const initialSection = !projectsPage && navigationType !== 'back_forward'
+      ? document.getElementById(window.location.hash.slice(1))
+      : null
+    const anchorFrame = initialSection ? requestAnimationFrame(() => {
+      initialSection.scrollIntoView({ block: 'start', behavior: 'instant' })
+      requestScrollUpdate()
+    }) : 0
+
+    updateScroll()
+    window.addEventListener('scroll', requestScrollUpdate, { passive: true })
+    window.addEventListener('resize', requestScrollUpdate)
+    return () => {
+      motion.revert()
+      cancelAnimationFrame(anchorFrame)
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', requestScrollUpdate)
+      window.removeEventListener('resize', requestScrollUpdate)
+    }
+  }, [projectsPage])
+
+  return (
+    <>
+      {introVisible && <LoadingScreen onReveal={revealLanding} onComplete={finishLoading} />}
+      <div ref={root} inert={introVisible}>
+        <a className="skip-link" href="#main">Skip to content</a>
+        <div className="reading-progress" ref={progress} aria-hidden="true" />
+        <Header activeSection={projectsPage ? 'projects' : activeSection} projectsPage={projectsPage} />
+        <main id="main" tabIndex={-1}>
+          {projectsPage ? <ProjectsGallery /> : (
+            <>
+              <Hero />
+              <StackStrip />
+              <section className="section shell" id="projects" aria-labelledby="projects-title">
+                <SectionHeading label="Portfolio" title="Selected work" id="projects-title">
+                  <a className="button button-secondary showcase-all" href="/projects/">View all projects <ArrowUpRight /></a>
+                </SectionHeading>
+                <ProjectShowcase />
+              </section>
+              <About />
+              <Experience />
+              <Contact />
+            </>
+          )}
+        </main>
+        <footer className="site-footer shell">
+          <a className="footer-name" href={projectsPage ? '/#home' : '#home'}><Code2 /> {profile.name}</a>
+          <a className="footer-top" href={projectsPage ? '#main' : '#home'}>Back to top <ArrowUp /></a>
+        </footer>
+        <SocialLinks />
+        <PortfolioCursor />
+      </div>
+    </>
+  )
+}
+
+export default App

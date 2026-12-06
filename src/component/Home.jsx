@@ -27,6 +27,7 @@ const Home = () => {
                 tag="h1" 
                 className="text-4xl sm:text-5xl md:text-7xl font-bold mb-2 sm:mb-4 text-inherit leading-tight" 
                 splitType="chars" 
+                
               />
               <SplitText 
                 text="Full Stack Developer" 

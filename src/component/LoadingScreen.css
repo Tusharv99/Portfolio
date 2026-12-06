@@ -1,0 +1,79 @@
+html:has(.landing-loader) {
+  overflow-y: hidden;
+  scrollbar-gutter: stable;
+}
+
+.landing-loader {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 48%, #1b2814 0%, var(--background) 70%);
+  border-bottom: 1px solid #91b668;
+  box-shadow: 0 12px 42px #090d0880;
+}
+
+.landing-loader::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(#bddc9a18 1px, transparent 1px) center / 34px 34px,
+    linear-gradient(90deg, #bddc9a18 1px, transparent 1px) center / 34px 34px;
+  mask-image: radial-gradient(ellipse at center, #000 6%, transparent 67%);
+}
+
+html[data-portfolio-cursor] .landing-loader,
+html[data-portfolio-cursor] .landing-loader * { cursor: auto !important; }
+
+.landing-loader-content { text-align: center; }
+
+.landing-loader-word {
+  --greeting-color: var(--ink);
+  color: var(--greeting-color);
+  font: 700 clamp(39px, 9.1vw, 124px) / 1.06 var(--mono);
+  letter-spacing: -0.088em;
+}
+
+.landing-loader-word + .landing-loader-word { --greeting-color: var(--accent); }
+
+@supports (background-clip: text) {
+  .landing-loader-word {
+    background-image: linear-gradient(109deg, var(--greeting-color) 38%, #f3ffe0 49%, var(--greeting-color) 59%);
+    background-position: 100% 0;
+    background-size: 255% 100%;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+.landing-loader-dots {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  margin-top: clamp(20px, 3.3vw, 37px);
+}
+
+.landing-loader-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: greeting-pulse 0.92s ease-in-out infinite;
+}
+
+.landing-loader-dots span:nth-child(2) { animation-delay: 0.13s; }
+.landing-loader-dots span:nth-child(3) { animation-delay: 0.26s; }
+
+@keyframes greeting-pulse {
+  0%, 100% { opacity: 0.33; transform: scale(0.85); }
+  45% { opacity: 1; transform: scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-loader-dots span { animation: none; }
+}
