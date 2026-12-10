@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { LuArrowDownRight as ArrowDownRight, LuArrowUp as ArrowUp, LuArrowUpRight as ArrowUpRight, LuBrackets as Brackets, LuCheck as Check, LuCodeXml as Code2, LuDownload as Download, LuMenu as Menu, LuX as X } from 'react-icons/lu'
+import { LuArrowDownRight as ArrowDownRight, LuArrowUp as ArrowUp, LuArrowUpRight as ArrowUpRight, LuBrackets as Brackets, LuCheck as Check, LuCodeXml as Code2, LuCopy as Copy, LuDownload as Download, LuMenu as Menu, LuPhone as Phone, LuX as X } from 'react-icons/lu'
 import { FaGithub as Github, FaLinkedinIn as Linkedin } from 'react-icons/fa'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import ContactForm from './component/ContactForm'
 import SocialLinks from './component/SocialLinks'
 import PortfolioCursor from './component/PortfolioCursor'
 import LoadingScreen from './component/LoadingScreen'
@@ -218,6 +217,8 @@ function Experience() {
 function Contact() {
   const [copied, setCopied] = useState(false)
   const copyTimeout = useRef(null)
+  const firstName = profile.name.split(' ')[0]
+  const emailHref = `mailto:${profile.email}`
   useEffect(() => () => clearTimeout(copyTimeout.current), [])
 
   async function copyEmail() {
@@ -227,32 +228,69 @@ function Contact() {
       clearTimeout(copyTimeout.current)
       copyTimeout.current = setTimeout(() => setCopied(false), 2400)
     } catch {
-      window.location.href = `mailto:${profile.email}`
+      window.location.href = emailHref
     }
   }
 
   return (
-    <section className="contact-wrap" id="contact" aria-labelledby="contact-title">
-      <div className="section shell">
-        <SectionHeading label="Contact" title="Let’s talk" id="contact-title" />
-        <div className="contact-grid" data-reveal>
-          <div className="contact-info">
-            <p>Have a project in mind or a role you’d like to discuss? Tell me a little about it.</p>
-            <div className="contact-email">
-              <a href={`mailto:${profile.email}`}>{profile.email} <ArrowUpRight /></a>
-              <button type="button" onClick={copyEmail}>{copied ? <><Check /> Copied</> : 'Copy email'}</button>
-              <span className="sr-only" role="status">{copied ? 'Email address copied' : ''}</span>
-            </div>
-            <a className="contact-phone" href={`tel:${profile.phone.replaceAll(' ', '')}`}>{profile.phone}</a>
-            <div className="contact-socials">
-              <ExternalLink href={profile.github}><Github /> GitHub</ExternalLink>
-              <ExternalLink href={profile.linkedin}><Linkedin /> LinkedIn</ExternalLink>
-            </div>
-          </div>
-          <ContactForm />
-        </div>
+    <>
+      <div className="contact-panel shell" data-reveal>
+        <section className="contact-heading" aria-labelledby="contact-title">
+          <p className="eyebrow"><span aria-hidden="true">//</span> Contact</p>
+          <h2 id="contact-title">Have a project<br /> <span className="accent">in mind?</span></h2>
+          <a className="contact-cta" href={emailHref}>Write to me <ArrowUpRight aria-hidden="true" /></a>
+        </section>
+        <figure className="contact-portrait">
+          <img src="/My.jpeg" alt="" width="864" height="1184" loading="lazy" />
+          <figcaption><span className="location-dot" aria-hidden="true" /> {profile.location}</figcaption>
+        </figure>
       </div>
-    </section>
+      <div className="contact-details shell" data-reveal>
+        <div className="contact-email">
+          <h3 className="eyebrow">Say hello</h3>
+          <a className="contact-address" href={emailHref}>
+            <span>{profile.email}</span><span className="contact-address-icon"><ArrowUpRight aria-hidden="true" /></span>
+          </a>
+          <div className="contact-actions">
+            <button type="button" onClick={copyEmail}>
+              {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+              {copied ? 'Copied' : 'Copy email'}
+            </button>
+            <span className="sr-only" role="status">{copied ? 'Email address copied' : ''}</span>
+            <a href={`tel:${profile.phone.replaceAll(' ', '')}`}><Phone aria-hidden="true" /> {profile.phone}</a>
+          </div>
+        </div>
+        <nav className="footer-links" aria-label="Site links">
+          <h3 className="eyebrow">Site</h3>
+          {navigation.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+          <a href="#skills">Tech stack</a>
+        </nav>
+        <nav className="footer-links" aria-label="Social links">
+          <h3 className="eyebrow">Follow</h3>
+          <ExternalLink href={profile.github}><Github aria-hidden="true" /> GitHub</ExternalLink>
+          <ExternalLink href={profile.linkedin}><Linkedin aria-hidden="true" /> LinkedIn</ExternalLink>
+        </nav>
+      </div>
+      <div className="footer-wordmark shell" aria-hidden="true">
+        <p data-reveal>{[...firstName.toUpperCase()].map((letter, index) => <span key={index}>{letter}</span>)}</p>
+      </div>
+    </>
+  )
+}
+
+function SiteFooter({ projectsPage }) {
+  return (
+    <footer className={projectsPage ? 'site-footer' : 'site-footer contact-footer'} id={projectsPage ? undefined : 'contact'}>
+      {!projectsPage && <Contact />}
+      <div className="footer-bar shell">
+        {projectsPage ? (
+          <a href="/#home"><Code2 aria-hidden="true" /> {profile.name}</a>
+        ) : (
+          <span>© {new Date().getFullYear()} {profile.name}</span>
+        )}
+        <a href={projectsPage ? '#main' : '#home'}>Back to top <ArrowUp aria-hidden="true" /></a>
+      </div>
+    </footer>
   )
 }
 
@@ -389,14 +427,10 @@ function App({ projectsPage = false }) {
               </section>
               <About />
               <Experience />
-              <Contact />
             </>
           )}
         </main>
-        <footer className="site-footer shell">
-          <a className="footer-name" href={projectsPage ? '/#home' : '#home'}><Code2 /> {profile.name}</a>
-          <a className="footer-top" href={projectsPage ? '#main' : '#home'}>Back to top <ArrowUp /></a>
-        </footer>
+        <SiteFooter projectsPage={projectsPage} />
         <SocialLinks />
         <PortfolioCursor />
       </div>
