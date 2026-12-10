@@ -234,45 +234,46 @@ function Contact() {
 
   return (
     <>
-      <div className="contact-panel shell" data-reveal>
-        <section className="contact-heading" aria-labelledby="contact-title">
+      <section className="contact-panel shell" aria-labelledby="contact-title" data-reveal>
+        <div className="contact-heading">
           <p className="eyebrow"><span aria-hidden="true">//</span> Contact</p>
-          <h2 id="contact-title">Have a project<br /> <span className="accent">in mind?</span></h2>
+          <h2 id="contact-title">Whatever you’re building, <span className="accent">let’s get it online.</span></h2>
+          <p className="contact-summary">From landing pages and portfolios to online stores and full-stack apps.</p>
           <a className="contact-cta" href={emailHref}>Write to me <ArrowUpRight aria-hidden="true" /></a>
-        </section>
-        <figure className="contact-portrait">
-          <img src="/My.jpeg" alt="" width="864" height="1184" loading="lazy" />
-          <figcaption><span className="location-dot" aria-hidden="true" /> {profile.location}</figcaption>
-        </figure>
-      </div>
-      <div className="contact-details shell" data-reveal>
-        <div className="contact-email">
-          <h3 className="eyebrow">Say hello</h3>
-          <a className="contact-address" href={emailHref}>
-            <span>{profile.email}</span><span className="contact-address-icon"><ArrowUpRight aria-hidden="true" /></span>
-          </a>
-          <div className="contact-actions">
-            <button type="button" onClick={copyEmail}>
-              {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-              {copied ? 'Copied' : 'Copy email'}
-            </button>
-            <span className="sr-only" role="status">{copied ? 'Email address copied' : ''}</span>
-            <a href={`tel:${profile.phone.replaceAll(' ', '')}`}><Phone aria-hidden="true" /> {profile.phone}</a>
+        </div>
+      </section>
+      <div className="contact-base" data-contact-reveal>
+        <div className="contact-base-content">
+          <div className="contact-details shell">
+            <div className="contact-email">
+              <h3 className="eyebrow">Say hello</h3>
+              <a className="contact-address" href={emailHref}>
+                <span>{profile.email}</span><span className="contact-address-icon"><ArrowUpRight aria-hidden="true" /></span>
+              </a>
+              <div className="contact-actions">
+                <button type="button" onClick={copyEmail}>
+                  {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                  {copied ? 'Copied' : 'Copy email'}
+                </button>
+                <span className="sr-only" role="status">{copied ? 'Email address copied' : ''}</span>
+                <a href={`tel:${profile.phone.replaceAll(' ', '')}`}><Phone aria-hidden="true" /> {profile.phone}</a>
+              </div>
+            </div>
+            <nav className="footer-links" aria-label="Site links">
+              <h3 className="eyebrow">Site</h3>
+              {navigation.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+              <a href="#skills">Tech stack</a>
+            </nav>
+            <nav className="footer-links" aria-label="Social links">
+              <h3 className="eyebrow">Follow</h3>
+              <ExternalLink href={profile.github}><Github aria-hidden="true" /> GitHub</ExternalLink>
+              <ExternalLink href={profile.linkedin}><Linkedin aria-hidden="true" /> LinkedIn</ExternalLink>
+            </nav>
+          </div>
+          <div className="footer-wordmark shell" aria-hidden="true">
+            <p>{[...firstName.toUpperCase()].map((letter, index) => <span key={index}>{letter}</span>)}</p>
           </div>
         </div>
-        <nav className="footer-links" aria-label="Site links">
-          <h3 className="eyebrow">Site</h3>
-          {navigation.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
-          <a href="#skills">Tech stack</a>
-        </nav>
-        <nav className="footer-links" aria-label="Social links">
-          <h3 className="eyebrow">Follow</h3>
-          <ExternalLink href={profile.github}><Github aria-hidden="true" /> GitHub</ExternalLink>
-          <ExternalLink href={profile.linkedin}><Linkedin aria-hidden="true" /> LinkedIn</ExternalLink>
-        </nav>
-      </div>
-      <div className="footer-wordmark shell" aria-hidden="true">
-        <p data-reveal>{[...firstName.toUpperCase()].map((letter, index) => <span key={index}>{letter}</span>)}</p>
       </div>
     </>
   )
@@ -355,6 +356,23 @@ function App({ projectsPage = false }) {
           scrollTrigger: { trigger: element, start: 'top 92%', once: true },
         })
       })
+
+      const contactReveal = root.current.querySelector('[data-contact-reveal]')
+      if (contactReveal) {
+        gsap.fromTo(contactReveal.firstElementChild, {
+          '--contact-offset': () => `${-Math.min(180, window.innerHeight * 0.25)}px`,
+        }, {
+          '--contact-offset': '0px',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: contactReveal,
+            start: 'top bottom',
+            end: 'clamp(top 38%)',
+            scrub: true,
+            invalidateOnRefresh: true,
+          },
+        })
+      }
 
       return () => {
         if (redrawOutline) heading.removeEventListener('pointerenter', redrawOutline)
